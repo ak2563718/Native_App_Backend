@@ -2,6 +2,7 @@ import express from 'express';
 import 'dotenv/config';
 import cors from 'cors';
 import user from './routes/user.Route.js'
+import task from './routes/task.Route.js'
 import { errorMiddleware } from './middlewares/errorMiddleware.js'
 
 const app = express();
@@ -9,6 +10,7 @@ app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({extended:false}));
 app.use('/api',user)
+app.use('/api', task)
 
 app.use(errorMiddleware)
 const port = process.env.PORT;
