@@ -148,6 +148,7 @@ export const userLogout = asyncHandler(async(req, res, next)=>{
 
 // 4. User refresh token rotation
 export const refreshTokenRotation = asyncHandler(async(req, res, next)=>{
+  console.log(req.body)
   const { refreshToken } = req.body;
   if(typeof refreshToken !== "string" || !refreshToken){
     return next(new AppError("Refresh Token is required", 401))
