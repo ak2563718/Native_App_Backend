@@ -149,3 +149,25 @@ export const toggleTask = asyncHandler(async(req, res, next)=>{
         data:update,
     })
 })
+
+// 6. Get Single Task
+export const getTask = asyncHandler(async(req, res, next)=>{
+    const id = req.params.id;
+    if(!id){
+        return next(new AppError("Id is required", 400))
+    }
+    const task = await prisma.tasks.findUnique({
+        where:{
+            id
+        }
+    });
+    if(!task){
+        return next(new AppError("Task not found", 404))
+    }
+    res.status(200).json({
+        message:"Task found",
+        success:true,
+        task,
+    }
+    )
+})
