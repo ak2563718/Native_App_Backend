@@ -8,7 +8,7 @@ export const authMiddleware=(req, res, next)=>{
        if(!token){
         return next(new AppError("Unauthorizd access", 401))
        }
-       const decoded = jwt.verify(token, process.env.JWT_SECRET);
+       const decoded = jwt.verify(token, process.env.SECRET_KEY);
        if(!decoded){
         return next(new AppError("Invalid Token", 401))
        }

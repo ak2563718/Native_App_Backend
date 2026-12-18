@@ -5,6 +5,8 @@ import { AppError } from '../utils/AppError.js'
 // 1. Create Task
 export const createTask = asyncHandler(async(req, res, next)=>{
     const userId = req.user.id;
+    console.log(userId)
+    console.log(req.body)
     const { name, time, date, category, description } = req.body;
     if(!name || typeof name !== "string"  ||
         !time || typeof time !== 'string' ||
