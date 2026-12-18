@@ -5,8 +5,6 @@ import { AppError } from '../utils/AppError.js'
 // 1. Create Task
 export const createTask = asyncHandler(async(req, res, next)=>{
     const userId = req.user.id;
-    console.log(userId)
-    console.log(req.body)
     const { name, time, date, category, description } = req.body;
     if(!name || typeof name !== "string"  ||
         !time || typeof time !== 'string' ||
@@ -98,6 +96,8 @@ export const updateTask = asyncHandler(async(req, res, next)=>{
 
 // 4. delete tasks
 export const deleteTask = asyncHandler(async(req, res, next)=>{
+    console.log("reached")
+    console.log(req.params.id)
     const id = req.params.id;
     if(!id){
         return next(new AppError("Task id is Required", 400))
