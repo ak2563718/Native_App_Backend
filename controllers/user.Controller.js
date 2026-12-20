@@ -49,6 +49,12 @@ export const userRegister = asyncHandler(async(req, res, next)=>{
       createdAt:true,
     }
   })
+  const profile = await prisma.profile.create({
+    data:{
+      name:user.name,
+      userId:user.id,
+    }
+  })
   res.status(201).json({
     message:"User Registered Successfully",
     success:true,
