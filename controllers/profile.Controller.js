@@ -1,6 +1,8 @@
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { AppError } from '../utils/AppError.js'
 import prisma from '../configs/prisma.js'
+import cloudinary from '../configs/cloudinary.js';
+import fs from 'fs'
 
 
 // 1. update user Profile name
@@ -36,4 +38,71 @@ export const updateName = asyncHandler(async(req, res, next)=>{
     })
 })
 
-// 2. Add 
+// 2. Add user Profile picture
+export const uploadProfilePic = asyncHandler(async(req, res, next)=>{
+    const userId = req.user.id;
+    
+    const profile = await prisma.profile.findUnique({
+        where:{
+            userId,
+        }
+    });
+    if(!profile){
+        return next(new AppError("Profile not found", 404))
+    }
+    if (!req.files || req.files.length === 0) {
+            return next(new AppError("Please upload image to procced", 400));
+        }
+    
+    const result = await cloudinary.uploader.upload(
+        file.path,{
+            public_id:"profile-pic"
+        }
+    ).catch((error)=>{
+        console.log(error)
+    });
+
+    const updatePic = await prisma.profile.update({
+        where:{
+            id:profile.id,
+        },
+        data:{
+            imageUrl:result.secure_url,
+            publicUrl:result.public_id,
+        }
+    });
+    fs.unlinkSync(file.path)
+    res.status(200).json({
+        message:"Profile pic updated",
+        success:true,
+        data:updatePic,
+    })
+})
+
+// 3. Delete user profile Picture
+export const deleteProfilePic = asyncHandler(async(req, res, next)=>{
+    const userId = req.user.id;
+    const profile = await prisma.profile.findUnique({
+        where:{
+            userId
+        }
+    });
+    if(!profile){
+        return next(new AppError("Profile not found", 404))
+    }
+    const result = await cloudinary.uploader.destroy(profile.publicUrl);
+    const update = await prisma.profile.update({
+        where:{
+            userId
+        },
+        data:{
+            imageUrl:null,
+            publicUrl:null,
+        }
+    });
+    res.status(200).json({
+        message:"Profile Picture Deleted",
+        success:true,
+        data:update,
+    })
+})
