@@ -106,3 +106,21 @@ export const deleteProfilePic = asyncHandler(async(req, res, next)=>{
         data:update,
     })
 })
+
+// 4. get User profile 
+export const getProfile = asyncHandler(async(req, res, next)=>{
+    const userId = req.user.id;
+    const profile = await prisma.profile.findUnique({
+        where:{
+            userId
+        }
+    });
+    if(!profile){
+        return next(new AppError("Profile not found", 404))
+    }
+    res.status(200).json({
+        message:"profile found",
+        success:true,
+        data:profile,
+    })
+})
