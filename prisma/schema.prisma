@@ -62,7 +62,6 @@ model taskReminder{
   userId        String     @db.ObjectId
   taskId        String     @db.ObjectId
   remindAt      DateTime
-  jobId         String
   status        String
   user          newestUser  @relation(fields:[userId], references:[id])
   task          tasks       @relation(fields:[taskId], references:[id])

@@ -1,6 +1,7 @@
 import  prisma from '../configs/prisma.js' 
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { AppError } from '../utils/AppError.js'
+import notificationQueue from '../queues/notificationQueue.js'
 
 // 1. Create Task
 export const createTask = asyncHandler(async(req, res, next)=>{
@@ -25,10 +26,49 @@ export const createTask = asyncHandler(async(req, res, next)=>{
             description:description.trim(),
         }
     })
+    const taskTime = new Date(task.date + "T" + task.time);
+    const remindAt = new Date(
+    taskTime.getTime() - 60 * 60 * 1000
+    );
+    const delay = remindAt.getTime() - Date.now();
+
+    if (delay <= 0) {
+        return next(new AppError("Reminder time must be in the future",400));
+    }
+    const reminder = await prisma.taskReminder.create({
+        data:{
+            userId,
+            taskId:task.id,
+            remindAt,
+            status:'scheduled'
+        }
+    }) 
+     const job = await notificationQueue.add(
+        'send-notificaton',{
+            userId,
+            taskId:task.id,
+            reminderId:reminder.id,
+            title: "Task reminder",
+            message: `You have one hour left for ${task.name}`,
+            type: "task_reminder"
+        },
+        {
+            delay,
+            attempts:3,
+            backoff:{
+                type:'exponential',
+                delay:30000,
+            },
+            removeOnComplete:true,
+            removeOnFail:false,
+        }
+     )
+    
     res.status(201).json({
         message:"Task Created Successfully",
         success:true,
-        data:task
+        data:task,
+        reminder,
     })
 })
 
