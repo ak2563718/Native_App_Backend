@@ -39,45 +39,50 @@ export const updateName = asyncHandler(async(req, res, next)=>{
 })
 
 // 2. Add user Profile picture
-export const uploadProfilePic = asyncHandler(async(req, res, next)=>{
+export const uploadProfilePic = asyncHandler(async (req, res, next) => {
     const userId = req.user.id;
-    
-    const profile = await prisma.profile.findUnique({
-        where:{
-            userId,
-        }
-    });
-    if(!profile){
-        return next(new AppError("Profile not found", 404))
+    const file = req.file;
+
+    if (!file) {
+        return next(new AppError("Please upload an image to proceed", 400));
     }
-    if (!req.files || req.files.length === 0) {
-            return next(new AppError("Please upload image to procced", 400));
-        }
-    
-    const result = await cloudinary.uploader.upload(
-        file.path,{
-            public_id:"profile-pic"
-        }
-    ).catch((error)=>{
-        console.log(error)
+
+    const profile = await prisma.profile.findFirst({
+        where: { userId }
     });
 
-    const updatePic = await prisma.profile.update({
-        where:{
-            id:profile.id,
-        },
-        data:{
-            imageUrl:result.secure_url,
-            publicUrl:result.public_id,
+    if (!profile) {
+        fs.unlinkSync(file.path);
+        return next(new AppError("Profile not found", 404));
+    }
+
+    try {
+        const result = await cloudinary.uploader.upload(file.path, {
+            public_id: `profile-pic-${userId}`,
+            folder: "profiles",
+            overwrite: true
+        });
+
+        const updatePic = await prisma.profile.update({
+            where: { id: profile.id },
+            data: {
+                imageUrl: result.secure_url,
+                publicUrl: result.public_id
+            }
+        });
+
+        return res.status(200).json({
+            message: "Profile pic updated",
+            success: true,
+            data: updatePic
+        });
+
+    } finally {
+        if (fs.existsSync(file.path)) {
+            fs.unlinkSync(file.path);
         }
-    });
-    fs.unlinkSync(file.path)
-    res.status(200).json({
-        message:"Profile pic updated",
-        success:true,
-        data:updatePic,
-    })
-})
+    }
+});
 
 // 3. Delete user profile Picture
 export const deleteProfilePic = asyncHandler(async(req, res, next)=>{
@@ -110,7 +115,7 @@ export const deleteProfilePic = asyncHandler(async(req, res, next)=>{
 // 4. get User profile 
 export const getProfile = asyncHandler(async(req, res, next)=>{
     const userId = req.user.id;
-    const profile = await prisma.profile.findUnique({
+    const profile = await prisma.profile.findFirst({
         where:{
             userId
         }

@@ -6,7 +6,7 @@ import { upload } from '../configs/multer.js';
 const router = express.Router();
 router.get('/profile',authMiddleware,getProfile)
 router.patch('/profile/update',authMiddleware,updateName)
-router.patch('/profile/uploadpic',upload.single("profilePic"),authMiddleware,uploadProfilePic)
+router.patch('/profile/uploadpic',upload.single("profilepic"),authMiddleware,uploadProfilePic)
 router.delete('/profile/pic',authMiddleware,deleteProfilePic)
 
 export default router;

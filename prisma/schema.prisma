@@ -14,6 +14,10 @@ model newestUser {
   password      String
   name          String
   hashToken     String?
+  tasks         tasks[]
+  deviceToken   deviceToken[]
+  reminders     taskReminder[]
+  notifications notification[]
   createdAt     DateTime @default(now())
 }
 
@@ -26,6 +30,9 @@ model tasks {
   date          String
   category      String
   completed     Boolean  @default(false)
+  user          newestUser  @relation(fields:[userId],references:[id])
+  reminders     taskReminder[]
+  notifications notification[]
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
@@ -38,4 +45,40 @@ model profile {
   publicUrl     String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+}
+
+model deviceToken {
+  id            String     @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String     @db.ObjectId
+  expoPushToken String
+  deviceType    String
+  user          newestUser @relation(fields:[userId], references:[id])
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt     
+}
+
+model taskReminder{
+  id            String     @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String     @db.ObjectId
+  taskId        String     @db.ObjectId
+  remindAt      DateTime
+  jobId         String
+  status        String
+  user          newestUser  @relation(fields:[userId], references:[id])
+  task          tasks       @relation(fields:[taskId], references:[id])
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model notification{
+  id            String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String  @db.ObjectId
+  taskId        String  @db.ObjectId
+  title         String
+  message       String
+  type          String
+  isRead        Boolean   @default(false)
+  user          newestUser  @relation(fields:[userId], references:[id])
+  task          tasks       @relation(fields:[taskId], references:[id])
+  createdAt     DateTime @default(now())
 }
