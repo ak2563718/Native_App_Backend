@@ -18,10 +18,10 @@ export const scheduleReminder = asyncHandler(async(req, res, next)=>{
     if(!found){
         return next(new AppError("task Reminder not found", 404))
     }
-    if(remindAt.getTime() < Date.now() || remindAt.getTime() > found.completionTime){
+    if(new Date(remindAt).getTime() < Date.now() || new Date(remindAt).getTime() > found.completionTime.getTime()){
         return next(new AppError("Invalid Time range", 400))
     }
-    const delay = remindAt.getTime() - Date.now();
+    const delay = new Date(remindAt).getTime(); - Date.now();
     const oldJob = await notificationQueue.getJob(found.jobId);
     if(!oldJob){
         return next(new AppError("No job found in queue", 404))
@@ -40,7 +40,7 @@ export const scheduleReminder = asyncHandler(async(req, res, next)=>{
             userId:found.userId,
             taskId:found.taskId,
             title: "Task reminder",
-            message: `You have one hour left for ${task.name}`,
+            message: `You have one hour left for `,
             type: "task_reminder"
         },
         {

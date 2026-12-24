@@ -5,7 +5,6 @@ import notificationQueue from '../queues/notificationQueue.js'
 
 // 1. Create Task
 export const createTask = asyncHandler(async(req, res, next)=>{
-    console.log(req.body)
     const userId = req.user.id;
     const { name, time, date, category, description } = req.body;
     if(!name || typeof name !== "string"  ||
@@ -28,7 +27,7 @@ export const createTask = asyncHandler(async(req, res, next)=>{
     })
     const taskTime = new Date(task.date + "T" + task.time);
     const remindAt = new Date(
-    taskTime.getTime() - 60 * 60 * 1000
+    taskTime.getTime() - 3 * 60 * 1000
     );
     const delay = remindAt.getTime() - Date.now();
 
@@ -40,7 +39,7 @@ export const createTask = asyncHandler(async(req, res, next)=>{
             userId,
             taskId:task.id,
             remindAt,
-            completionTime:taskTime.getTime(),
+            completionTime:taskTime,
             status:'scheduled'
         }
     }) 
