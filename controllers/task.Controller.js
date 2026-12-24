@@ -40,6 +40,7 @@ export const createTask = asyncHandler(async(req, res, next)=>{
             userId,
             taskId:task.id,
             remindAt,
+            completionTime:taskTime.getTime(),
             status:'scheduled'
         }
     }) 
@@ -63,21 +64,30 @@ export const createTask = asyncHandler(async(req, res, next)=>{
             removeOnFail:false,
         }
      )
+    const update = await prisma.taskReminder.update({
+        where:{id:reminder.id},
+        data:{
+            jobId:job.id,
+        }
+    })
     
     res.status(201).json({
         message:"Task Created Successfully",
         success:true,
         data:task,
-        reminder,
+        data2:update,
     })
 })
 
-// 2. View all task
+// 2. View all tasks with userId
 export const viewTask = asyncHandler(async(req, res, next)=>{
     const userId = req.user.id;
     const tasks = await prisma.tasks.findMany({
         where:{
             userId
+        },
+        include:{
+            taskReminder:true,
         }
     })
     if(!tasks){
@@ -90,7 +100,7 @@ export const viewTask = asyncHandler(async(req, res, next)=>{
     })
 })
 
-// 3. update tasks
+// 3. update tasks with taskId
 export const updateTask = asyncHandler(async(req, res, next)=>{
     const id = req.params.id;
     if(!id){
@@ -135,10 +145,8 @@ export const updateTask = asyncHandler(async(req, res, next)=>{
     })
 })
 
-// 4. delete tasks
+// 4. delete tasks with taskId
 export const deleteTask = asyncHandler(async(req, res, next)=>{
-    console.log("reached")
-    console.log(req.params.id)
     const id = req.params.id;
     if(!id){
         return next(new AppError("Task id is Required", 400))
@@ -163,7 +171,7 @@ export const deleteTask = asyncHandler(async(req, res, next)=>{
     })
 })
 
-// 5. Toggle tasks
+// 5. Toggle tasks with taskId
 export const toggleTask = asyncHandler(async(req, res, next)=>{
     const id = req.params.id;
     const { completed } = req.body;
@@ -193,7 +201,7 @@ export const toggleTask = asyncHandler(async(req, res, next)=>{
     })
 })
 
-// 6. Get Single Task
+// 6. Get Single Task with taskId
 export const getTask = asyncHandler(async(req, res, next)=>{
     const id = req.params.id;
     if(!id){
