@@ -95,7 +95,7 @@ export const userLogin = asyncHandler(async(req, res, next)=>{
  const matched = await bcrypt.compare(password, user.password);
  if (!matched) {
     return next(
-      new AppError("Invalid email or password", 401)
+      new AppError("Wrong Password..!", 401)
     );
   }
 

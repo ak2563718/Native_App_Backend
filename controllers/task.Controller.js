@@ -69,7 +69,7 @@ export const createTask = asyncHandler(async(req, res, next)=>{
             jobId:job.id,
         }
     })
-    
+    console.log(update)
     res.status(201).json({
         message:"Task Created Successfully",
         success:true,
@@ -86,7 +86,7 @@ export const viewTask = asyncHandler(async(req, res, next)=>{
             userId
         },
         include:{
-            taskReminder:true,
+            reminders:true,
         }
     })
     if(!tasks){
